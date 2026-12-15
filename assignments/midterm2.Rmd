@@ -1,5 +1,5 @@
 ---
-title: "Final Exam"
+title: "Final Exam R Class Fall-2026"
 author: "Francisco A. Castro Rivera"
 date: "`r format(Sys.time(), '%Y-%b-%d. %I:%M %p')`"
 output: html_document
@@ -9,16 +9,23 @@ output: html_document
 knitr::opts_chunk$set(echo = TRUE)
 ```
 
-# Setup: 
+## Setup: 
 
 ```{r, warning= FALSE, message=FALSE}
-# install.packages("tidyverse")
-# install.packages("dplyr")
-# install.packages("aod")
 
 library(tidyverse)
 library(dplyr)
+library(readxl)
 library(aod)
+library(lessR)
+library(RVAideMemoire)
+library(car)
+library(BSDA)
+library(effectsize)
+library(lsr)
+library(ppcor)
+
 ```
 
+## Q1:
 
