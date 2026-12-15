@@ -24,8 +24,133 @@ library(BSDA)
 library(effectsize)
 library(lsr)
 library(ppcor)
+library(coin)
+library(rstatix)
+# R version: 4.5
 
 ```
 
-## Q1:
+# Q1 Correlation: Sexual Attractiveness and Survival in Guppies
+
+#### Brooks (2000) investigated the relationship between male sexual attractiveness and offspring survival in guppies (Poecilia reticulata). The study examined whether male attractiveness was associated with different components of reproductive success and offspring fitness.
+#### Your task: Using the provided dataset, evaluate the relationship between male attractiveness and survival. Perform an appropriate correlation analysis, visualize the relationship, and interpret your results.
+
+```{r, message= FALSE}
+fish_guppies <- read.csv("fish_guppies.csv")
+
+# What is the *relationship* between male attractiveness and survival?
+
+# H0: cor = 0 
+# H1: cor ≠ 0
+
+# Check for normality: Both are normal 
+shapiro.test(fish_guppies$sonAttractiveness)  #p-value = 0.5329
+shapiro.test(fish_guppies$fatherOrnamentation) #p-value = 0.9717
+
+# We'll use a Pearson Correlation: 
+
+test <- cor.test(fish_guppies$fatherOrnamentation, fish_guppies$sonAttractiveness, method = "pearson")
+
+test
+
+# p-value = 0.00006784
+# df = 34
+# t = 4.5371
+# cor = 0.6141043
+
+# Shorthand: cor(34) = 0.61, p < 0.001, r^2 = 0.38
+
+r <- unname(test$estimate)
+r
+r^2
+test$parameter
+
+# Summary: 
+
+# We tested whether fish attractiveness is related to survival across 36 individuals. Both variables were normal (p > 0.05), therefore a Pearson correlation was applied. We found a very strong, positive (direct), significant correlation between fish attractiveness and survival (r(34) = 0.61, p < 0.001, r^2 = 0.38). Although correlation does not prove causation, these results suggest that fish attractiveness could be influencing fish survival at the population level. 
+
+
+```
+
+# Q2 t.test: Predation and Horn Length in Horned Lizards
+
+#### Young et al. (2004) investigated whether predation by loggerhead shrikes influences horn length in flat-tailed horned lizards (Phrynosoma mcallii). They compared horn length between lizards that were alive and those that had been killed by predators.
+#### Your task: Using the provided dataset, compare horn length between living and predated lizards. Perform an appropriate statistical analysis to determine whether mean horn length differs between the two groups and interpret your results.
+
+```{r, message= FALSE}
+lizards <- read.csv("chap12e3HornedLizards.csv")
+
+# What does the question want? 
+# Compare horn lengths between living and predated lizards. Determine whether mean horn length *differs* between the *two* groups. 
+
+# Not a paired dataset: We'll do an independent t-test
+
+#Check for normality: 
+
+living <- shapiro.test(lizards$squamosalHornLength[lizards$Survival == "living"])
+killed <- shapiro.test(lizards$squamosalHornLength[lizards$Survival == "killed"]) 
+
+# living #p-value = 0.0002234   Not normal
+# killed #p-value = 0.06482     Normal  
+
+# We'll proceed with a Wilcoxon rank-sum
+
+wilcox.test(squamosalHornLength ~ Survival, data = lizards, alternative = "two.sided", exact = FALSE)
+
+# p-value = 0.00002366
+
+# Effect size = -0.87
+
+cohens_d(squamosalHornLength ~ Survival, data = lizards)
+
+df = (185 - 2)
+
+# (t₍183₎ = 0.87, p = 0.00002366, ES = 0.47)
+
+# Summary: 
+
+# We tested whether mean horn length differed significantly between living and predated flat-tailed horned lizards (Phrynosoma mcallii). Data were not normal (Shapiro-Wilk p = 0.0002234 ), so we used a Wilcoxon rank-sum test, two-tailed, on 156 living lizards and 29 killed individuals. We found a significant and meaningful difference between mean horn length and survival ((t₍183₎ = 0.87, p = 0.00002366, ES = 0.47). These results suggest that lizards with longer horns may be less prone to depredation by loggerhead shrikes.
+
+```
+# Q3 Simple Linear Regression: Smoking and Lung Cancer Mortality
+
+#### The dataset summarizes information from 25 occupational groups in England, examining the relationship between cigarette consumption and lung cancer mortality. Two indices were recorded: a smoking index and a lung cancer mortality index.
+#### Your task: Using the provided dataset, evaluate the relationship between smoking and lung cancer mortality. Perform a simple linear regression to determine whether smoking index predicts lung cancer mortality index. Visualize the relationship and interpret your results.
+
+
+```{r, messsage=FALSE}
+
+smoke <- read_excel('smoke.xlsx')
+
+#What do they want? 
+
+# Determine whether smoking index *predicts* lung cancer mortality index. Also do a plot. 
+# df = 25 - 2 = 23 
+
+# X = smoking 
+# Y = mortality
+
+# Simple linear regression: 
+
+model <- lm(mortality ~ smoking, data = smoke)
+
+summary(model)
+coef(model); confint(model)
+
+par(mfrow = c(2, 2)); plot(model)
+
+shapiro.test(residuals(model))  #Residuals are normal p-value = 0.422
+
+summary(model)$r.squared; summary(model)$sigma
+
+#R2, residual standard error: 0.5129995
+
+# Shorthand: (F₍₁,23₎ = 24.23, p < 0.001, R² = 0.51)
+
+# Summary: We tested whether smoking predicts lung cancer mortality using 25 individuals. A simple linear regression showed that smoking significantly predicts lung cancer mortality (F₍₁,23₎ = 24.23, p < 0.001, R² = 0.51), with normally distributed residuals (Shapiro-Wilk, p = 0.422). The relationship was positive: lung cancer mortality increases as smoking increases, and smoking explains 51% of the variation in lung cancer mortality. These results suggest that increased smoking frequency may directly increase the probability of mortality by lung cancer. 
+
+
+
+
+```
 
