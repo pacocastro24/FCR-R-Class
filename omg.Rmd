@@ -1,0 +1,155 @@
+---
+title: "practice"
+author: "Francisco A. Castro Rivera"
+date: "`r format(Sys.time(), '%Y-%b-%d, %I:%M %p')`"
+output: html_document
+---
+
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE,
+                      results = "markup")
+```
+
+```{r}
+# Create an object called height with the value 175. Print it.
+
+height <- 175
+height
+```
+
+```{r}
+25*4 - 8
+```
+
+```{r, warning= FALSE}
+log(-1)
+```
+
+```{r, message=FALSE}
+library(dplyr)
+library(gapminder)
+data(gapminder)
+head(gapminder)
+View(gapminder)
+
+
+class(gapminder)
+
+#Filter a section of gapminder with a life expectancy smaller than 29
+
+filter(gapminder, lifeExp < 29)
+
+gapminder |> 
+  filter(country == "Rwanda", year > 1979)
+
+```
+
+Create a numeric vector called grades containing the values 80, 90, 75, 95, and 85. Then, use the mean() function to calculate the average grade and store the result in an object called average. Print the result.mean()
+
+
+grades <- c(80, 90, 75, 85)
+
+grades
+
+mean(grades)
+
+average <- mean(grades)
+
+average
+
+
+```{r}
+library(dplyr)
+
+gapminder_no_gdp <- gapminder |> 
+  select(-gdpPercap)
+  
+gapminder_no_gdp
+
+```
+
+```{r}
+gapminder_org <- gapminder |> 
+  arrange(lifeExp)
+
+gapminder_desc <- gapminder |> 
+  arrange(desc(lifeExp))
+gapminder_desc
+
+gapminder_org
+
+
+Create a new dataset with only the columns year and lifeExp
+
+new_dataset <- gapminder |> 
+  select(year, lifeExp)
+
+new_dataset
+
+
+Filter the dataset for the country Cambodia and show only the columns year and lifeExp. 
+
+cambodia_filter <- gapminder |> 
+  filter(country == "Cambodia") |> 
+  select(year, lifeExp)
+
+cambodia_filter
+```
+
+
+Select only the countries in Africa. 
+
+
+```{r}
+library(dplyr)
+library(gapminder)
+head(gapminder)
+
+gapminder |> 
+  filter(continent == "Africa")
+
+Create a new column called lifeExp_months that shows life expectancy in months.
+
+lifeexp_months <- gapminder |> 
+  mutate(lifeExp_months = lifeExp * 12)
+
+
+lifeexp_months
+
+```
+
+
+```{r}
+#ggplot2
+
+library(ggplot2)
+head(fish_data)
+
+ggplot(fish_data, aes(Weight)) +
+geom_histogram()
+```
+
+
+```{r}
+library(ggplot2)
+
+ggplot(fish_data, aes(x = Weight, y = Length)) + 
+  geom_point() +
+  geom_smooth(method = "lm", se = FALSE)
+
+shapiro.test(fish_data$Weight)
+```
+
+
+
+
+
+
+
+
+
+
+
+
+

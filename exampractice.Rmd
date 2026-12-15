@@ -1,0 +1,283 @@
+---
+title: "Exam_practice"
+author: "Francisco A. Castro Rivera"
+date: "2026-12-14"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# You're a freshwater ecologist studying streams in central Puerto Rico. Several people say that runoff from farms makes the water cloudier. To test this, your team sampled 10 farms. At each farm you measured turbidity (NTU) at one point upstream of the farm and one point downstream of the same farm, on the same day.
+
+```{r, message=FALSE}
+turbidity <- data.frame(
+  farm       = 1:10,
+  upstream   = c(12.1, 9.8, 14.3, 11.0, 10.5, 13.2, 8.9, 12.7, 11.8, 10.2),
+  downstream = c(14.0, 10.9, 15.6, 13.4, 11.2, 15.0, 10.1, 13.5, 13.6, 11.5)
+)
+```
+
+# Q1: Is turbidity higher downstream of famrs than upstream? Use a = 0.05:
+
+To test a difference or effect:
+group = upstream, downstream? (2)
+Paired? (Yes)
+Paired t-test
+
+```{r}
+#hypothesis: 
+
+#h0: turbidity is the same downstream and upstream 
+#h1: turbidity is higher downstream 
+
+# higher = right-tailed test: alternative = "greater"
+
+# Normality of the differences:
+d <- turbidity$downstream - turbidity$upstream
+shapiro.test(d)
+
+# Normality of each column
+shapiro.test(turbidity$upstream)
+shapiro.test(turbidity$downstream)
+
+#Filed to reject the null hypothesis, data is normally distributed. 
+
+#Move to a paired t-test:
+
+t.test(turbidity$downstream, turbidity$upstream,
+       alternative = "greater",
+       mu = 0,
+       paired = TRUE)
+
+# "Equal variance is not tested because a paired t-test analyses only the differences."
+
+#Effect size:
+install.packages("effectsize")
+library(effectsize)
+
+cohens_d(turbidity$downstream, turbidity$upstream, paired = TRUE)
+mean(d) / sd(d) 
+
+# Since ES is far above 0.50, the effect is large. 
+# df = 10pairs -1 = 9
+
+#Plot:
+
+library(tidyverse)
+turb_long <- pivot_longer(turbidity, cols = c(upstream, downstream),
+                         names_to = "position", values_to = "NTU")
+
+ggplot(turb_long, aes(x = position, y = NTU, fill = position)) + 
+  geom_boxplot() + 
+  geom_line(aes(group = farm), color = "gray50") + 
+  geom_point() + 
+  labs(title = "Turbidity upstream vs downstream of farms", 
+       x = "Position", y = "Turbidity (NTU)") + 
+  theme_minimal()
+
+
+# Response Paragraph:
+ # We tested whether turbidity is higher dosntream of farms than upstream in streams of central Puerto Rico. Using a one-tailed paired t0test on upstream and downstream measurements of 10 farms, after confirming that the diferecnces were normally distributed (Shapiro-Wilk, p = 0.685), we found that turbidity increased at every farm, by an average of 1.43 NTU (from  11.45 t 12.88 NTU), and the large effect size indicates the differences are biologically meaninguful. These results support the idea that farm runoff increases sediment in nearby streams. 
+
+```
+
+
+#======================================================
+
+# Practice #2: 
+
+# Context: You're a herpetologist working in El Yunque and the surrounding areas. You want to know whether the density of coquí frogs (Eleutherodactylus coqui) changes with forest type. Your team set up 24 plots of the same size, 8 in each of three habitats: primary forest, secondary forest and coffee plantation. On one rainy night you counted the calling frogs in each plot. Each plot was surveyed only once, and the plots are far enough apart to be independent.
+
+
+# Q1: Does coquí frog density differ among the three habitat types? If it does, which habitats are different from each other? Use α = 0.05.
+
+They want us to test a difference in density
+There's 3 groups (primary forest, secondaryforest and coffee plantation)
+How many factors? (1, habitat)
+respone (coqui density )
+We chose a One-Way ANOVA:
+
+
+
+```{r}
+
+coqui <- data.frame(
+  habitat = rep(c("Primary", "Secondary", "Plantation"), each = 8),
+  frogs = c(42, 38, 45, 40, 47, 39, 44, 41,
+            36, 40, 34, 38, 41, 35, 37, 39,
+            28, 33, 30, 26, 31, 35, 29, 32)
+)
+
+View(coqui)
+
+# H0: frog density will not differ significanlty across 3 habitat types.
+# h1: frog density will vary among habitat type.
+
+#Step 1: fit the model (response ~ factor)
+mod <- aov(frogs ~ habitat, data = coqui)
+
+# Step 2: normality of the residuals
+shapiro.test(residuals(mod))
+
+#Step 3: equal variances across the 3 habitats:
+bartlett.test(frogs ~ habitat, data = coqui) 
+
+summary(mod)
+
+TukeyHSD(mod)
+plot(TukeyHSD(mod))
+
+# plot:
+
+ggplot(coqui, aes(x = habitat, y = frogs, fill = habitat)) +
+  geom_boxplot() +
+  geom_jitter(width = 0.2) +
+  labs(title = "Coquí frog density by habitat type",
+       x = "Habitat",
+       y = "Number of calling frogs per plot") +
+  theme_minimal()
+
+#Summary paragraph: 
+
+
+"We tested whether coquí frog (Eleutherodactylus coqui) density differs among habitat types in and around El Yunque. Using a one-way ANOVA on frog counts from 24 plots (8 per habitat), followed by Tukey's HSD means comparisons, we found a significant difference in density among habitats (F₍₂,₂₁₎ = 33.58, p < 0.001, r² = 0.76). Tukey's tests showed that all three habitats differed from one another: primary forest had the highest density (mean = 42.0 frogs/plot), followed by secondary forest (37.5; p = 0.012 vs. primary) and coffee plantations (30.5; p < 0.001 vs. both forests). The large r² indicates that habitat type alone explains 76% of the variation in frog density, so the difference is biologically meaningful. These results suggest that converting forest to plantations reduces coquí populations and that primary forest should be a priority when designing protected areas."
+
+
+
+
+```
+
+# Example 3:
+
+# Practice Question #3: Land snails and soil calcium (20 pts)
+
+Context: You're studying land snails in the karst region of northern Puerto Rico. Snails need calcium to build their shells, so you suspect that calcium-rich soils may support more snails. You visited 15 sites. At each site you measured exchangeable soil calcium (cmol/kg) and counted the live land snails in a 1 m² quadrat.
+
+# Question: Is snail abundance related to soil calcium? Describe the strength, direction and significance of the relationship. Use α = 0.05.
+
+```{r, message=FALSE}
+snails <- data.frame(
+  site    = 1:15,
+  calcium = c(2.1, 3.4, 4.0, 5.2, 5.9, 6.5, 7.8, 8.3, 9.1, 10.4, 11.0, 12.6, 13.5, 14.8, 16.2),
+  snails  = c(1, 2, 2, 3, 2, 4, 5, 4, 7, 6, 9, 12, 15, 22, 31)
+)
+
+View(snails)
+
+# Test for normality:
+
+shapiro.test(snails$calcium)
+shapiro.test(snails$snails)
+
+#Run spearman:
+
+test <- cor.test(snails$calcium, snails$snails, 
+                 method = "spearman",
+                 exact = FALSE)
+test
+
+#Compute r^2:
+
+test$estimate^2
+
+#Degrees of freedom: 15 sites -2 variables:
+
+df_cor <- (15-2)
+df_cor
+
+#Plot:
+
+ggplot(snails, aes(x = calcium, y = snails)) +
+    geom_point(size = 3) +
+    geom_smooth(method = "lm", se = TRUE) + 
+    labs(title = "Land snail abundance vs soil calcium",
+      x = "Soil calcium (cmol/kg)",
+      y = "Live snails per m^2") +
+    theme_classic()
+
+#Summary:
+
+# We tested whether live land snail abundance is related to soil calcium concentration at 15 sites in the karst region of northern Puerto Rico. Because snail counts were not normally distributed (Shapiro-Wilk, p = 0.003), we used a Spearman's rank correlation. We found a very strong, positive (direct), significant correlation between soil calcium and snail abundance (rho₍₁₃₎ = 0.98, p < 0.001, r² = 0.96): sites with more calcium had more snails, and calcium accounts for about 96% of the variation in snail abundance. Although correlation does not prove causation, this pattern is consistent with snails needing calcium to build their shells, which suggests that calcium-rich soils may support larger snail populations. 
+
+
+```
+
+# Practice 4:
+
+Practice Question #4: Temperature and elevation in El Yunque (20 pts)
+
+Context: You're a climate ecologist studying how temperature changes up the mountain in El Yunque. Your team installed 12 weather stations from near sea level up to the high peaks. Each station recorded the mean annual air temperature (°C) at its elevation (m above sea level). You want to know how much cooler it gets as you climb, so that you can predict temperatures at sites without a station.
+
+Questions:
+
+(a) Does elevation significantly predict mean annual temperature? Use α = 0.05.
+(b) Write the regression equation, and explain what the slope means in plain words. Then give the temperature change per 100 m of climbing.
+(c) Predict the mean annual temperature at a new site at 600 m.
+(d) A colleague wants you to predict the temperature at 2,000 m. Should you? Explain why or why not.
+
+
+
+
+
+
+```{r, message= FALSE}
+yunque <- data.frame(
+  station   = 1:12,
+  elevation = c(100, 180, 250, 330, 410, 480, 560, 640, 720, 800, 900, 1020),
+  temp      = c(26.1, 25.8, 25.0, 24.9, 24.1, 23.9, 23.2, 22.6, 22.4, 21.7, 21.2, 20.4)
+)
+
+View(yunque)
+
+# (a):
+shapiro.test(yunque$temp)
+shapiro.test(yunque$elevation)    #Data is normaly distributed p > 0.05. 
+
+# H0: elevation does not significanly predict annual mean temperature.
+# H1: elevantion significantly predicts annial mean temperature. 
+
+# Simple linear regression:
+
+# df = n - 2 = 12 - 2 = 10
+
+model <- lm(temp ~ elevation, data = yunque)
+summary(model)
+
+# p value = 9.60e -13 = elevation significantlypredicts temperature.
+# R^2 = 0.995 = elevation explains 99.5% of variation in temperature. 
+
+# (b)
+
+question_b <- (26.77 - (-0.00625*100))
+question_b
+
+coef(model)["elevation"] * 100
+# temp drops about 0.63 every 100m you climb 
+
+par(mfrow = c(2, 2)); plot(model)
+shapiro.test(residuals(model))
+
+# (c)
+predict(model, newdata = data.frame(elevation = 600))
+predict(model, elevation = yunque(x = 600), interval = "confidence")
+summary(model)$r.squared; summary(model)$sigma 
+
+(d)
+# We should not predict at 2,000m since our stations only cover 100 - 1,020m. 2,000m is outside of the observed range. The linear relationship may not hold here. 
+
+# ggplot:
+
+ggplot(yunque, aes(x = elevation, y = temp)) + geom_point() +
+  geom_smooth(method = "lm", se = TRUE) + theme_minimal()
+
+plot(temp ~ elevation, data = yunque, pch = 16); abline(model, col = "blue") 
+   
+# We tested whether elevation predicts mean annual air temperature using 12 weather stations from 100 to 1,020 m in El Yunque. A simple linear regression showed that elevation significantly predicts temperature (F₍₁,₁₀₎ = 1904, p < 0.001, R² = 0.99), with residuals normally distributed (Shapiro-Wilk, p = 0.58). The relationship was negative: temperature = 26.77 − 0.00625 × elevation, so temperature drops about 0.63 °C for every 100 m climbed, and elevation explains 99.5% of the variation in temperature. Using this model, a site at 600 m should average about 23.0 °C. These results show that elevation strongly controls the thermal environment in El Yunque, which matters for species with narrow temperature tolerances.
+
+```
+
+
+
+
